@@ -47,3 +47,18 @@
 
 - Conventional Commits format for commit messages.
 - Changes under `packages/*` require a changeset file in `.changeset/`.
+
+## Deliberate shortcuts (ponytail)
+
+Implement agents run the ponytail plugin: they make the smallest complete change. A shortcut taken on
+purpose is marked in code as `shortcut: <the limit>, <when to upgrade>` (older runs: `ponytail:`),
+so it can be found and paid back later.
+
+- A `shortcut:` comment with no upgrade trigger is a finding.
+- Some things are never shortcut, however small the change. Leaving one out is an `important`
+  finding, never a nit:
+  - Data access: `getUserClient(req)` in `apps/web`, the RLS policy for every new org-scoped table, `organization_id` on it.
+  - Authorization through `can(membership, action)`; admin 404s and the `admin_audit_log` write.
+  - Migrations: every forward-only step (expand → dual-read → backfill → contract-read → drop); none skipped or merged.
+  - The same Zod schema on the client and in the Server Action.
+  - A changeset for a `packages/*` change; tests for the behaviour the change adds.
